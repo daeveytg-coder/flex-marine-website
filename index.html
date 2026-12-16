@@ -1505,6 +1505,7 @@
     </div>
 
     <form id="quoteForm" onsubmit="event.preventDefault(); sendQuote(this);">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <div class="field two">
         <div><label for="fName">Name</label><input id="fName" type="text" name="name" autocomplete="name" placeholder="Your name" required></div>
         <div><label for="fPhone">Phone</label><input id="fPhone" type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="Your phone number" required></div>
@@ -1543,7 +1544,8 @@
       </div>
       <div class="field"><label for="msgBox">Anything else?</label><textarea id="msgBox" name="message" placeholder="Marina/location, condition, timing…"></textarea></div>
       <button type="submit" class="btn btn-primary">Send request</button>
-      <div class="sent">Your email app is opening with your request ready to send. If nothing opens, email <a href="mailto:dylanradz@flexmarinedivision.com" class="tel-link">dylanradz@flexmarinedivision.com</a> or call <a href="tel:+14404099269" class="tel-link">(440) 409-9269</a>.</div>
+      <div class="send-err" style="display:none;color:#ffb4a8;margin-top:10px" role="alert">We could not send that automatically, so your email app is opening with the request ready. If nothing opens, email <a href="mailto:dylanradz@flexmarinedivision.com" class="tel-link">dylanradz@flexmarinedivision.com</a> or call <a href="tel:+14404099269" class="tel-link">(440) 409-9269</a>.</div>
+      <div class="sent" role="status">Thanks, your request was sent to Dylan. He will reply by phone or email soon. You can also reach him at <a href="mailto:dylanradz@flexmarinedivision.com" class="tel-link">dylanradz@flexmarinedivision.com</a> or call <a href="tel:+14404099269" class="tel-link">(440) 409-9269</a>.</div>
       <div class="form-note">No spam. We only use your info to get you a quote.</div>
     </form>
   </div>
@@ -2893,22 +2895,33 @@ function toast(msg){
 </script>
 
 <script>
-/* Quote form: opens a ready-to-send email to Dylan (no server needed), including the estimate the visitor built. */
+/* Quote form: sends the request straight to Dylan's inbox (FormSubmit service). If sending fails, falls back to opening a ready-made email. */
 function sendQuote(f){
   var v=function(n){var e=f.elements[n];return e&&e.value?e.value.trim():''};
   var g=function(id){var e=document.getElementById(id);return e?e.textContent.replace(/\s+/g,' ').trim():''};
-  var lines=[].map.call(document.querySelectorAll('#lines li'),function(li){return '  - '+li.textContent.replace(/\s+/g,' ').trim()}).join('\n');
-  var body=['New quote request from the website','',
-    'Name: '+v('name'),'Phone: '+v('phone'),'Email: '+v('email'),'',
-    'Boat length: '+v('boat_length'),'Boat type: '+v('boat_type'),'Service interest: '+v('service'),'',
-    'Message: '+v('message'),'',
-    'Website estimate: '+g('rLabel')+' '+g('priceOut')+' ('+g('perOut')+')',lines].join('\n');
-  var href='mailto:dylanradz@flexmarinedivision.com?subject='+encodeURIComponent('Boat detailing quote request'+(v('name')?' - '+v('name'):''))+'&body='+encodeURIComponent(body);
-  var sent=f.querySelector('.sent');if(sent)sent.style.display='block';
-  var btn=f.querySelector('button[type=submit]');if(btn)btn.textContent='Email opened';
-  if(window.toast)toast('Opening your email app…');
-  if(window.__fx&&__fx.burst&&btn){var r=btn.getBoundingClientRect();[0,1,2].forEach(function(i){setTimeout(function(){__fx.burst(r.left+r.width*(.25+.25*i),r.top+6,14)},i*140)})}
-  window.location.href=href;
+  var lines=[].map.call(document.querySelectorAll('#lines li'),function(li){return '- '+li.textContent.replace(/\s+/g,' ').trim()}).join('\n');
+  var est='Website estimate: '+g('rLabel')+' '+g('priceOut')+' ('+g('perOut')+')\n'+lines;
+  var subject='Boat detailing quote request'+(v('name')?' - '+v('name'):'');
+  var btn=f.querySelector('button[type=submit]'),sent=f.querySelector('.sent'),err=f.querySelector('.send-err');
+  if(v('_honey'))return; /* spam trap: real visitors never fill this hidden field */
+  var data={name:v('name'),phone:v('phone'),email:v('email'),boat_length:v('boat_length'),boat_type:v('boat_type'),service_interest:v('service'),message:v('message'),estimate:est,_subject:subject,_template:'table',_captcha:'false'};
+  var fallback=function(){
+    var body=['New quote request from the website','','Name: '+data.name,'Phone: '+data.phone,'Email: '+data.email,'','Boat length: '+data.boat_length,'Boat type: '+data.boat_type,'Service interest: '+data.service_interest,'','Message: '+data.message,'',est].join('\n');
+    if(err){err.style.display='block'}
+    if(btn){btn.disabled=false;btn.textContent='Send request'}
+    window.location.href='mailto:dylanradz@flexmarinedivision.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  };
+  if(btn){btn.disabled=true;btn.textContent='Sending…'}
+  if(err)err.style.display='none';
+  fetch('https://formsubmit.co/ajax/dylanradz@flexmarinedivision.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
+   .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+   .then(function(x){
+     if(!x.ok||String(x.j.success)==='false')throw new Error('send failed');
+     if(sent)sent.style.display='block';
+     if(btn)btn.textContent='Request sent';
+     if(window.toast)toast('Request sent. Dylan will be in touch.');
+     if(window.__fx&&__fx.burst&&btn){var r=btn.getBoundingClientRect();[0,1,2].forEach(function(i){setTimeout(function(){__fx.burst(r.left+r.width*(.25+.25*i),r.top+6,14)},i*140)})}
+   }).catch(fallback);
 }
 </script>
 </body>
