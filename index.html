@@ -2895,9 +2895,9 @@ function toast(msg){
 </script>
 
 <script>
-/* Quote form: posts the request to Dylan's own Google Apps Script (emails him from his own account).
-   Until QUOTE_ENDPOINT is set, or if sending fails, it opens a ready-made email to Dylan instead so no lead is lost. */
-var QUOTE_ENDPOINT='';
+/* Quote form: sends the request to Dylan's inbox through Web3Forms (same setup as Flex Commercial Services).
+   Until WEB3FORMS_KEY is set, or if sending fails, it opens a ready-made email to Dylan instead so no lead is lost. */
+var WEB3FORMS_KEY='063acadb-d1ce-4b02-81b4-41d41543f361';
 function sendQuote(f){
   var v=function(n){var e=f.elements[n];return e&&e.value?e.value.trim():''};
   var g=function(id){var e=document.getElementById(id);return e?e.textContent.replace(/\s+/g,' ').trim():''};
@@ -2906,7 +2906,7 @@ function sendQuote(f){
   var subject='Boat detailing quote request'+(v('name')?' - '+v('name'):'');
   var btn=f.querySelector('button[type=submit]'),sent=f.querySelector('.sent'),err=f.querySelector('.send-err');
   if(v('_honey'))return;
-  var data={name:v('name'),phone:v('phone'),email:v('email'),boat_length:v('boat_length'),boat_type:v('boat_type'),service_interest:v('service'),message:v('message'),estimate:est,subject:subject};
+  var data={name:v('name'),phone:v('phone'),email:v('email'),boat_length:v('boat_length'),boat_type:v('boat_type'),service_interest:v('service'),message:v('message'),estimate:est,subject:subject,from_name:'Flex Marine Division website',access_key:WEB3FORMS_KEY};
   var done=function(){
     if(sent)sent.style.display='block';
     if(btn)btn.textContent='Request sent';
@@ -2919,11 +2919,11 @@ function sendQuote(f){
     if(sent){sent.style.display='block';sent.textContent='Your email app is opening with your request ready to send to Dylan. If nothing opens, email dylanradz@flexmarinedivision.com or call (440) 409-9269.'}
     window.location.href='mailto:dylanradz@flexmarinedivision.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   };
-  if(!QUOTE_ENDPOINT){fallback();return}
+  if(!WEB3FORMS_KEY){fallback();return}
   if(btn){btn.disabled=true;btn.textContent='Sending…'}
-  fetch(QUOTE_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})
+  fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)})
    .then(function(r){return r.json()})
-   .then(function(j){if(!j||j.ok!==true)throw new Error('send failed');done()})
+   .then(function(j){if(!j||j.success!==true)throw new Error('send failed');done()})
    .catch(fallback);
 }
 </script>
