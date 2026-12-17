@@ -1164,7 +1164,7 @@
       </div>
     </div>
     <div class="seasonal">
-      <p><strong>Seasonal, too.</strong> Spring commissioning details start at $20/ft and fall decommissioning details at $15/ft — get your boat ready for the season and properly stored for the winter. Marinas, yacht clubs and dealers: ask about volume pricing.</p>
+      <p><strong>Seasonal, too.</strong> Spring commissioning details start at $20/ft and fall decommissioning details at $15/ft, and seasonal storage starts at $2,000 based on boat size — get your boat ready for the season and properly stored for the winter. Marinas, yacht clubs and dealers: ask about volume pricing.</p>
       <a href="#estimate" class="btn btn-ghost">Price it out</a>
     </div>
   </div>
@@ -1540,6 +1540,8 @@
           <option>Ceramic coating</option>
           <option>Bottom &amp; waterline</option>
           <option>Maintenance plan</option>
+          <option>Seasonal storage</option>
+          <option>White Glove program (quoted)</option>
           <option>Not sure — recommend for me</option>
         </select>
       </div>
@@ -1658,6 +1660,11 @@ const PRICING = {
     {id:'fall',   g:'season', name:'Fall Decommissioning Detail',     lo:15, hi:15, tag:'Properly stored for the winter', form:'Full detail',
      incl:['Exterior wash','Interior cleaning','Remove dirt and debris','Clean storage compartments','Wipe interior surfaces','Prepare for storage'],
      note:'Winterization, mechanical services and marina fees are additional where applicable.'},
+    {id:'store', g:'season', name:'Seasonal Storage', flat:2000, tag:'Winter storage, priced by boat size', form:'Seasonal storage',
+     incl:[], note:'Starting price. The final storage price is set by your boat\u2019s size and confirmed in your quote.'},
+    {id:'wg', g:'season', name:'White Glove Program', custom:true, tag:'Quoted individually', form:'White Glove',
+     incl:['Fall detailing','Porter service','Winterization','Storage','100-point inspection','Spring return to the water'],
+     note:'White Glove is quoted individually for every boat. See the White Glove page for how the program works.'},
     /* ---- Maintenance programs (per visit) ---- */
     {id:'mEss',  g:'maint', name:'Essential Maintenance',  lo:8,  hi:10, min:150, visits:1, every:'every 4 weeks', tag:'Every 4 weeks', form:'Maintenance',
      incl:['Exterior wash','Cockpit & deck cleaning','Basic seat wipe-down','Exterior glass cleaning','Visual inspection'], note:''},
@@ -1701,12 +1708,13 @@ function priceFor(p, len){
     return t ? {lo:t[1], hi:t[1], tier:t[2]} : {custom:true, why:'Over 40 ft — custom quote'};
   }
   if(p.custom) return {custom:true, why:'Custom quote'};
+  if(p.flat) return {lo:p.flat, hi:p.flat, flat:true};
   let lo = p.lo*len, hi = p.hi*len, minHit = false;
   if(p.min && lo < p.min){ lo = p.min; minHit = true; }
   if(p.min && hi < p.min){ hi = p.min; }
   return {lo, hi, minHit};
 }
-const rateText = p => p.ceramic ? 'by length' : p.custom ? 'custom' : (p.lo === p.hi ? '$'+p.lo : '$'+p.lo+'–$'+p.hi) + '/ft';
+const rateText = p => p.flat ? 'from ' + money(p.flat) : p.ceramic ? 'by length' : p.custom ? 'custom' : (p.lo === p.hi ? '$'+p.lo : '$'+p.lo+'–$'+p.hi) + '/ft';
 function shortPrice(p, len){
   const r = priceFor(p, len);
   if(r.custom) return 'Quote';
@@ -1771,7 +1779,7 @@ function compute(){
   if(base.custom){ out.custom.push(p.name); out.lines.push({n:p.name, d:base.why, a:'Quote'}); }
   else {
     out.numeric = true; out.lo += base.lo; out.hi += base.hi;
-    const d = p.ceramic ? base.tier : (len + ' ft × ' + rateText(p));
+    const d = p.ceramic ? base.tier : p.flat ? 'starting price, final price set by boat size' : (len + ' ft × ' + rateText(p));
     out.lines.push({n:p.name, d, a:fmtPrice(base.lo, base.hi)});
     if(base.minHit) out.notes.push('Minimum charge applied for this service.');
   }
@@ -2082,6 +2090,8 @@ function localRecommend(text){
   let pkg, why;
   if(has('ceramic','coating','long-term','long term')){ pkg = 'cer'; why = 'A ceramic coating makes the boat easier to clean and keeps it looking newer, longer.'; }
   else if(has('spring','commission','start of the season','season start','getting ready for the season')){ pkg = 'spring'; why = 'A spring commissioning detail gets it clean and ready after storage.'; }
+  else if(has('white glove','porter','portering')){ pkg = 'wg'; why = 'White Glove covers detailing, porter service, winterization, storage, inspection and spring return, quoted for your boat.'; }
+  else if(has('storage','storing','store it','store my','store the')){ pkg = 'store'; why = 'Seasonal storage starts at $2,000, with the final price set by your boat\u2019s size.'; }
   else if(has('decommission','winteriz','for winter','before winter','for the winter','storing','storage','put away','haul out','end of the season','end of season')){ pkg = 'fall'; why = 'A fall decommissioning detail cleans it up so it stores properly for the winter.'; }
   else if(oxid && all){ pkg = 'rest'; why = 'Heavy oxidation plus a full refresh points to our restoration package — correction, polish and a protective sealant.'; }
   else if(oxid){ pkg = 'gel'; why = 'Chalky or faded gelcoat needs correction. Gelcoat Correction removes the oxidation and brings back gloss, finished with a protective sealant.'; }
