@@ -193,6 +193,16 @@
   .plan ul{list-style:none;display:flex;flex-direction:column;gap:9px;text-align:left}
   .plan li{font-size:14px;padding-left:22px;position:relative;color:var(--steel)}
   .plan li::before{content:"✓";position:absolute;left:0;color:var(--wake);font-size:13px}
+  .store-sec{padding:76px 0 24px}
+  .store-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+  .store-card{background:linear-gradient(160deg,var(--ink-2),rgba(90,167,189,.07));border:1px solid var(--line-strong);border-radius:6px;padding:30px 30px 28px;display:flex;flex-direction:column;gap:12px}
+  .store-card.gl{border-color:var(--wake-dim);box-shadow:0 0 38px rgba(90,167,189,.09)}
+  .store-card .tagline{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--wake)}
+  .store-card h3{font-family:"Cinzel",serif;font-size:clamp(22px,3vw,28px);color:#fff;margin:0}
+  .store-card .sprice{font-size:15px;color:var(--steel-bright);font-weight:600}
+  .store-card p{font-size:15px;color:var(--steel);font-weight:300;line-height:1.65;margin:0}
+  .store-card ul{margin:0;padding-left:18px;color:var(--steel);font-size:14.5px;line-height:1.7}
+  .store-card .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
   .seasonal{background:var(--ink-2);border:1px solid var(--line);border-radius:4px;padding:26px 30px;
     display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:space-between}
   .seasonal p{font-size:15px;color:var(--steel);font-weight:300;max-width:70ch}
@@ -971,6 +981,7 @@
     </div>
     <div class="navlinks">
       <a href="#services">Services</a>
+      <a href="#storage">2027 Storage</a>
       <a href="#estimate">Estimate</a>
       <a href="#plans">Plans</a>
       <a href="#area">Service area</a>
@@ -981,6 +992,7 @@
   </nav>
   <div class="mobile-menu" id="mobileMenu">
     <a href="#services" onclick="closeMenu()">Services</a>
+    <a href="#storage" onclick="closeMenu()">2027 Storage</a>
     <a href="#estimate" onclick="closeMenu()">Instant estimate</a>
     <a href="#plans" onclick="closeMenu()">Plans</a>
     <a href="#area" onclick="closeMenu()">Service area</a>
@@ -1026,6 +1038,33 @@
 </div>
 
 <div class="ticker" role="region" aria-label="Services we offer"><div class="ticker-track"><div class="ticker-set"><span>Hand wash</span><i>◆</i><span>Salt &amp; mineral removal</span><i>◆</i><span>Hull cleaning</span><i>◆</i><span>Non-skid deck cleaning</span><i>◆</i><span>Stainless polishing</span><i>◆</i><span>Chrome polishing</span><i>◆</i><span>Oxidation removal</span><i>◆</i><span>Gelcoat restoration</span><i>◆</i><span>Two-step correction</span><i>◆</i><span>Ceramic coating</span><i>◆</i><span>Vinyl conditioning</span><i>◆</i><span>Carpet extraction</span><i>◆</i><span>Odor treatment</span><i>◆</i><span>Mildew removal</span><i>◆</i><span>Algae removal</span><i>◆</i><span>Propeller cleaning</span><i>◆</i><span>Pre-trip detailing</span><i>◆</i><span>Post-fishing cleanup</span><i>◆</i><span>Boat opening &amp; closing</span><i>◆</i><span>Jet ski &amp; PWC detailing</span><i>◆</i></div><div class="ticker-set" aria-hidden="true"><span>Hand wash</span><i>◆</i><span>Salt &amp; mineral removal</span><i>◆</i><span>Hull cleaning</span><i>◆</i><span>Non-skid deck cleaning</span><i>◆</i><span>Stainless polishing</span><i>◆</i><span>Chrome polishing</span><i>◆</i><span>Oxidation removal</span><i>◆</i><span>Gelcoat restoration</span><i>◆</i><span>Two-step correction</span><i>◆</i><span>Ceramic coating</span><i>◆</i><span>Vinyl conditioning</span><i>◆</i><span>Carpet extraction</span><i>◆</i><span>Odor treatment</span><i>◆</i><span>Mildew removal</span><i>◆</i><span>Algae removal</span><i>◆</i><span>Propeller cleaning</span><i>◆</i><span>Pre-trip detailing</span><i>◆</i><span>Post-fishing cleanup</span><i>◆</i><span>Boat opening &amp; closing</span><i>◆</i><span>Jet ski &amp; PWC detailing</span><i>◆</i></div></div></div>
+<!-- 2027 STORAGE -->
+<section id="storage" class="store-sec" aria-labelledby="store-h">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">2027 boat storage</span>
+      <h2 id="store-h">Book your 2027 storage now.</h2>
+      <p>Put the boat away clean and get it back ready for the 2027 season. Choose simple seasonal storage, or hand us everything with White Glove.</p>
+    </div>
+    <div class="store-grid">
+      <article class="store-card">
+        <span class="tagline">Seasonal storage</span>
+        <h3>Winter storage, by boat size</h3>
+        <div class="sprice">Starting at $2,000</div>
+        <p>Your boat stays stored through the winter. The final price is set by your boat&#8217;s size and confirmed in your quote.</p>
+        <div class="acts"><a class="btn btn-primary" href="#estimate" onclick="window.__pickStorage&&__pickStorage('store')">Price it out</a></div>
+      </article>
+      <article class="store-card gl">
+        <span class="tagline">White Glove</span>
+        <h3>We handle all of it</h3>
+        <div class="sprice">Quoted individually</div>
+        <ul><li>Fall detailing</li><li>Porter service</li><li>Winterization</li><li>Storage</li><li>100-point inspection</li><li>Spring return to the water</li></ul>
+        <div class="acts"><a class="btn btn-primary" href="/white-glove-boat-storage-cleveland/">See White Glove</a><a class="btn btn-ghost" href="#quote">Request a quote</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- SERVICES -->
 <section id="services">
   <div class="wrap">
@@ -1564,6 +1603,7 @@
     </div>
     <div class="links">
       <a href="#services">Services</a>
+      <a href="#storage">2027 Storage</a>
       <a href="#plans">Plans</a>
       <a href="#area">Service area</a>
       <a href="#guide">Guide</a>
@@ -1859,6 +1899,7 @@ function render(){
 
 /* ---------- public helpers + events ---------- */
 function pick(id){ const p = PK(id); if(!p) return; state.pkg = id; state.group = p.g; renderPkgs(); render(); }
+window.__pickStorage = function(id){ pick(id); };
 function toggleAdd(id){ if(state.adds.has(id)) state.adds.delete(id); else state.adds.add(id); if(state.group === 'maint'){ state.group = 'detail'; if(PK(state.pkg).g === 'maint') state.pkg = 'full'; renderPkgs(); } render(); }
 
 pkgList.addEventListener('click', e => { const b = e.target.closest('.pkg'); if(b) pick(b.dataset.id); });
